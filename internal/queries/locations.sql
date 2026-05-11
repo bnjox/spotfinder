@@ -1,6 +1,9 @@
 -- name: GetLocations :many
 SELECT id, address, latitude, longitude, category, description, created_at, updated_at
-FROM locations;
+FROM locations
+WHERE
+    (category = @category)
+ORDER BY created_at DESC;
 
 
 -- name: GetLocationsByCategory :many

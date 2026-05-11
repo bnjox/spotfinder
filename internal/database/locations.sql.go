@@ -50,6 +50,9 @@ func (q *Queries) AddLocations(ctx context.Context, arg AddLocationsParams) (Loc
 const getLocations = `-- name: GetLocations :many
 SELECT id, address, latitude, longitude, category, description, created_at, updated_at
 FROM locations
+WHERE
+    (category = ?1)
+ORDER BY created_at DESC
 `
 
 type GetLocationsRow struct {
@@ -63,8 +66,8 @@ type GetLocationsRow struct {
 	UpdatedAt   *time.Time `db:"updated_at" json:"updated_at"`
 }
 
-func (q *Queries) GetLocations(ctx context.Context) ([]GetLocationsRow, error) {
-	rows, err := q.db.QueryContext(ctx, getLocations)
+func (q *Queries) GetLocations(ctx context.Context, category *string) ([]GetLocationsRow, error) {
+	rows, err := q.db.QueryContext(ctx, getLocations, category)
 	if err != nil {
 		return nil, err
 	}

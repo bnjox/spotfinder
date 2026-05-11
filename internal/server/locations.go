@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"spotfinder/internal/database"
 	"spotfinder/internal/models"
@@ -17,6 +18,13 @@ func (app *Application) getLocations(writer http.ResponseWriter, request *http.R
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second*5)
 	defer cancel()
 
+	fmt.Println("Category:", category)
+
+	locations, _ := app.db.GetLocations(ctx, &category)
+
+	jsonResp(writer, http.StatusOK, map[string]any{"locations": locations})
+	return
+
 	if category != "" {
 		locations, err := app.db.GetLocationsByCategory(ctx, &category)
 		if err != nil {
@@ -26,7 +34,7 @@ func (app *Application) getLocations(writer http.ResponseWriter, request *http.R
 
 		jsonResp(writer, http.StatusOK, map[string]any{"locations": locations})
 	} else {
-		locations, err := app.db.GetLocations(ctx)
+		locations, err := app.db.GetLocations(ctx, &category)
 		if err != nil {
 			jsonResp(writer, http.StatusInternalServerError, map[string]any{"error": err.Error()})
 			return
